@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude Supabase auth/session tokens from Android Auto Backup (API 24-30). -->
+    <exclude domain="sharedpref" path="plumb_supabase_sync_v3.xml" />
+</full-backup-content>

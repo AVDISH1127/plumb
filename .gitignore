@@ -1,0 +1,35 @@
+# Local secrets, signing material & backend configs
+.env
+.env.*
+!.env.example
+app/google-services.json
+*.jks
+*.keystore
+my-upload-key.jks
+debug.keystore
+local.properties
+
+# Gradle / Kotlin / Android build outputs & caches
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE & OS files
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs & temp files
+*.log
+*-debug.log
+*.tmp
+node_modules/

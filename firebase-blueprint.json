@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Plumb user profile, currency/language/theme preferences, UPI ID, 50/30/20 mix targets, and custom categories.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "monthlyBudgetLimit": { "type": "number" },
+        "currencySymbol": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "accentId": { "type": "string" },
+        "upiId": { "type": "string" },
+        "mixNeeds": { "type": "integer" },
+        "mixWants": { "type": "integer" },
+        "mixSaved": { "type": "integer" },
+        "customCategories": { "type": "array", "items": { "type": "string" } },
+        "seededDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "monthlyBudgetLimit", "currencySymbol", "seededDemoData", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An individual expense, income, or transfer entry in the user's Plumb ledger.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "merchant": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "statusTag": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "occurredAtMillis": { "type": "integer" },
+        "taxDeductible": { "type": "boolean" },
+        "recurring": { "type": "boolean" },
+        "note": { "type": "string" },
+        "taxTag": { "type": "string" },
+        "reimbStatus": { "type": "string" },
+        "fromAccountId": { "type": "string" },
+        "toAccountId": { "type": "string" },
+        "refNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "merchant", "amount", "category", "paymentMethod", "statusTag", "monthKey", "dateLabel", "timeLabel", "occurredAtMillis", "taxDeductible", "recurring", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Bank, cash, investment (FD/RD/PPF/MF/Stocks/Gold), credit card, or loan/debt account for Net Worth.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["bank", "cash", "invest", "card", "debt"] },
+        "balance": { "type": "number" },
+        "creditLimit": { "type": "number" },
+        "stmtDay": { "type": "integer" },
+        "dueDay": { "type": "integer" },
+        "subkind": { "type": "string" },
+        "interestRate": { "type": "number" },
+        "maturityDate": { "type": "string" },
+        "grams": { "type": "number" },
+        "ratePerGram": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "kind", "balance", "createdAt", "updatedAt"]
+    },
+    "SplitIou": {
+      "title": "SplitIou",
+      "description": "Shared bill split or IOU tracking who owes whom.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "who": { "type": "string" },
+        "direction": { "type": "string", "enum": ["owed", "owe"] },
+        "amount": { "type": "number" },
+        "dateStr": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "who", "direction", "amount", "dateStr", "createdAt", "updatedAt"]
+    },
+    "AutoRule": {
+      "title": "AutoRule",
+      "description": "Smart auto-categorization rule mapping a merchant keyword to a spending category.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "keyword": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "keyword", "category", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only profile and settings."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User-owned ledger entries."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "User-owned bank, card, investment, cash, and debt accounts."
+    },
+    "/users/{userId}/splits/{splitId}": {
+      "schema": { "$ref": "#/entities/SplitIou" },
+      "description": "User-owned open bill splits and IOUs."
+    },
+    "/users/{userId}/autoRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AutoRule" },
+      "description": "User-owned smart merchant categorization rules."
+    }
+  }
+}
