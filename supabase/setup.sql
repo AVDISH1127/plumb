@@ -6,6 +6,8 @@
 -- and configure your allowed Redirect URL(s) under Authentication -> URL Configuration.
 -- Do NOT commit real project URLs, publishable keys, or service-role keys.
 
+begin;
+
 -- 1. Personal synced vault (strictly owner-isolated)
 create table if not exists public.plumb_vault (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -20,6 +22,9 @@ create table if not exists public.plumb_vault (
 );
 
 alter table public.plumb_vault enable row level security;
+
+-- Remove the legacy policy which allowed other signed-in users to list share envelopes.
+drop policy if exists "Users read own vault or unexpired share codes" on public.plumb_vault;
 
 drop policy if exists "Users manage own vault" on public.plumb_vault;
 create policy "Users manage own vault"
@@ -99,9 +104,9 @@ end;
 $$;
 
 -- Least-privilege grants
-revoke all on table public.plumb_vault from public, anon;
-revoke all on table public.plumb_shares from public, anon;
-revoke all on function public.get_plumb_share_by_code(text) from public, anon;
+revoke all on table public.plumb_vault from public, anon, authenticated;
+revoke all on table public.plumb_shares from public, anon, authenticated;
+revoke all on function public.get_plumb_share_by_code(text) from public, anon, authenticated;
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on table public.plumb_vault to authenticated;
@@ -109,3 +114,5 @@ grant select, insert, delete on table public.plumb_shares to authenticated;
 grant execute on function public.get_plumb_share_by_code(text) to authenticated;
 
 notify pgrst, 'reload schema';
+
+commit;
